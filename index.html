@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dáurio Nexus - Gestão Financeira</title>
+    <meta name="description" content="Dáurio Nexus - Aplicação inteligente de gestão financeira, controlo de gastos, cartões bancários e metas em Angola.">
+  <meta name="keywords" content="Dáurio Nexus, finanças pessoais Angola, controle financeiro, gestão de gastos">
+  <meta name="robots" content="index, follow">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TELA DE LOGIN BLINDADA -->
+  <div id="tela-login" class="login-wallpaper">
+    <div class="login-card-suave">
+      <div class="badge-bem-estar">🔒 Acesso Protegido</div>
+      <h1 class="logo-titulo">DÁURIO <span>NEXUS</span></h1>
+      <p class="login-subtitulo" id="subtitulo-auth">Inicia sessão com a tua conta verificada</p>
+
+      <div id="box-nome-registo" style="display: none;">
+        <input type="text" id="reg-nome" placeholder="O teu nome completo">
+      </div>
+      <input type="email" id="login-email" placeholder="O teu e-mail">
+      <input type="password" id="login-senha" placeholder="Palavra-passe (mín. 6 caracteres)">
+      
+      <button type="button" id="btn-auth-principal" class="btn-dourado">Entrar com Segurança</button>
+      
+      <p style="font-size:0.78rem; margin:8px 0; color:#57534e;">
+        <span id="texto-alternar-auth">Ainda não tens conta?</span> 
+        <strong id="btn-alternar-auth" style="color:#d97706; cursor:pointer; text-decoration:underline;">Criar Conta</strong>
+      </p>
+
+      <div class="divisor"><span>OU ACESSO RÁPIDO</span></div>
+
+      <button type="button" id="btn-google" class="btn-google-real">
+        <span class="g-letra">G</span> Continuar com Google
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL GOOGLE COM VERIFICAÇÃO DE SENHA -->
+  <div id="modal-google" class="tela-bloqueio" style="display: none;">
+    <div class="box-pin" style="text-align: left;">
+      <div style="text-align:center; margin-bottom:10px;">
+        <span style="font-size:1.5rem; font-weight:bold; color:#ea4335;">G</span>
+        <h3 style="margin:4px 0;">Autenticação Google</h3>
+        <p style="font-size:0.76rem; color:#57534e; margin:0;">Confirma a tua identidade para continuar</p>
+      </div>
+      <input type="text" id="google-nome" placeholder="Nome da conta Google">
+      <input type="email" id="google-email" placeholder="E-mail (@gmail.com)">
+      <input type="password" id="google-senha" placeholder="Cria ou insere a tua senha de acesso">
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="btn-confirmar-google" class="btn-dourado">Verificar e Entrar</button>
+        <button type="button" onclick="fecharModal('modal-google')" class="btn-suave">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE SENHA MESTRA DO ADMINISTRADOR (SECRETO) -->
+  <div id="modal-admin-login" class="tela-bloqueio" style="display: none;">
+    <div class="box-pin">
+      <span style="font-size:2rem;">🛡️</span>
+      <h2 style="margin:6px 0; font-size:1.2rem;">Acesso Restrito ao Dono</h2>
+      <p style="font-size:0.78rem; color:#57534e;">Insere a Senha Mestra de Administrador</p>
+      <input type="password" id="input-senha-mestra" placeholder="Senha Mestra" style="text-align:center;">
+      <button type="button" id="btn-validar-admin" class="btn-dourado">Entrar no Painel Admin</button>
+      <button type="button" onclick="fecharModal('modal-admin-login')" class="btn-suave" style="margin-top:6px;">Cancelar</button>
+    </div>
+  </div>
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="app-principal" style="display: none; padding-bottom: 80px;">
+    <header class="topo-app">
+      <!-- TOQUE SECRETO: 5 cliques no título abre o login de Administrador -->
+      <div id="titulo-secreto-admin" style="cursor:pointer; user-select:none;">
+        <h2>DÁURIO <span>NEXUS</span></h2>
+        <small id="saudacao-perfil" style="color:#78716c; font-size:0.74rem;">Olá</small>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btn-privacidade" class="btn-mini">👁️</button>
+        <button type="button" id="btn-sair" class="btn-mini">Sair</button>
+      </div>
+    </header>
+
+    <!-- AVISO GLOBAL DO ADMINISTRADOR (SE EXISTIR) -->
+    <div id="aviso-global-admin" class="alerta-banner" style="display:none; background:#fef3c7; border:1px solid #f59e0b; color:#92400e;">
+      <span>📢</span><div id="texto-aviso-global"></div>
+    </div>
+
+    <!-- ABA 1: PAINEL -->
+    <section id="aba-painel" class="aba ativa">
+      <div id="banner-alerta-gastos" class="alerta-banner alerta-verde">
+        <span id="icone-alerta">🌟</span>
+        <div id="texto-alerta"><strong>Continua assim!</strong> Finanças equilibradas.</div>
+      </div>
+
+      <div class="carrossel-cartoes" id="lista-cartoes-visuais"></div>
+
+      <div class="card">
+        <h3>Património Total</h3>
+        <h1 id="saldo-total" class="valor-privado" style="color:#d97706; margin:4px 0; font-size:1.7rem;">0 Kz</h1>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-top:8px;">
+          <span style="color:#15803d;">Entradas: <strong id="total-receitas" class="valor-privado">0 Kz</strong></span>
+          <span style="color:#b91c1c;">Saídas: <strong id="total-despesas" class="valor-privado">0 Kz</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Distribuição 50 / 30 / 20</h3>
+        <div class="grafico-container">
+          <div id="grafico-rosca" class="grafico-rosca">
+            <div class="grafico-centro"><span id="pct-gasto-total">0%</span><small>Gasto</small></div>
+          </div>
+          <div class="legenda-rosca">
+            <div><span class="bolinha" style="background:#d97706;"></span> Necessidades: <strong id="txt-necessidades">0%</strong></div>
+            <div><span class="bolinha" style="background:#f59e0b;"></span> Desejos: <strong id="txt-desejos">0%</strong></div>
+            <div><span class="bolinha" style="background:#15803d;"></span> Poupança: <strong id="txt-poupanca">0%</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Movimentos & Comprovativos</h3>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="filtro-texto" placeholder="🔍 Pesquisar..." oninput="atualizarTudo()" style="margin:0; padding:8px;">
+          <select id="filtro-banco" onchange="atualizarTudo()" style="margin:0; padding:8px; width:45%;"></select>
+        </div>
+        <div id="lista-movimentos-cards"></div>
+      </div>
+    </section>
+    
+    <!-- ABA 2: LANÇAR -->
+    <section id="aba-lancar" class="aba">
+      <div class="card">
+        <h3>Novo Movimento + Comprovativo</h3>
+        <input type="text" id="descricao" placeholder="Descrição (ex: Salário, Compras)">
+        <input type="number" id="valor" placeholder="Valor em Kz">
+        <select id="conta"></select>
+        <select id="tipo">
+          <option value="despesa">Despesa (-)</option>
+          <option value="receita">Receita (+)</option>
+        </select>
+        <select id="categoria">
+          <option value="Necessidades">Necessidades (50%)</option>
+          <option value="Desejos">Desejos (30%)</option>
+          <option value="Poupança">Poupança (20%)</option>
+          <option value="Salário">Salário / Ganho</option>
+        </select>
+        <input type="file" id="arquivo-comprovativo" accept="image/*,.pdf" style="padding:8px; font-size:0.8rem;">
+        <button type="button" id="btn-add-mov" class="btn-dourado">Guardar na Memória</button>
+      </div>
+
+      <div class="card">
+        <h3>Leitor de SMS Bancário</h3>
+        <textarea id="texto-sms" rows="2" placeholder="Cola aqui o SMS do BAI, BFA ou BCS..."></textarea>
+        <button type="button" id="btn-sms" class="btn-dourado">Processar SMS</button>
+      </div>
+
+      <div class="card">
+        <h3>Transferir entre Contas</h3>
+        <input type="number" id="valor-transf" placeholder="Valor (Kz)">
+        <div style="display:flex; gap:8px;">
+          <select id="conta-origem"></select>
+          <select id="conta-destino"></select>
+        </div>
+        <button type="button" id="btn-transferir" class="btn-dourado">Transferir</button>
+      </div>
+    </section>
+
+    <!-- ABA 3: PLANILHAS -->
+    <section id="aba-planilhas" class="aba">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">📊 Planilha Personalizada</h3>
+          <button type="button" id="btn-baixar-planilha" class="btn-comp">📥 Baixar Excel</button>
+        </div>
+        <input type="text" id="titulo-planilha" value="Orçamento & Controle Mensal" style="font-weight:bold; color:#b45309;">
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="plan-item" placeholder="Item">
+          <input type="number" id="plan-qtd" placeholder="Qtd" style="width:26%;">
+          <input type="number" id="plan-preco" placeholder="Preço Kz" style="width:40%;">
+        </div>
+        <button type="button" id="btn-add-linha-planilha" class="btn-dourado">+ Adicionar Linha</button>
+        <table class="tabela-planilha" style="margin-top:10px;">
+          <thead><tr><th>Item</th><th>Qtd</th><th>Unit.</th><th>Total</th><th></th></tr></thead>
+          <tbody id="corpo-planilha"></tbody>
+        </table>
+        <div style="text-align:right; margin-top:10px; font-weight:bold; color:#d97706;">
+          Total: <span id="total-planilha">0 Kz</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: CHAT IA -->
+    <section id="aba-ia" class="aba">
+      <div class="card">
+        <div class="chat-header">
+          <div class="avatar-ia">🤖✨</div>
+          <div>
+            <h3 style="margin:0;">Nexus Assistant</h3>
+            <small style="color:#15803d;">● Conectada aos dados do sistema</small>
+          </div>
+        </div>
+        <div class="sugestoes-ia">
+          <button type="button" class="chip-ia" onclick="perguntarRapido('Qual é o meu saldo total e por banco?')">💰 Meu saldo</button>
+          <button type="button" class="chip-ia" onclick="perguntarRapido('Qual foi o meu maior gasto?')">📉 Maior gasto</button>
+          <button type="button" class="chip-ia" onclick="perguntarRapido('Resumo das minhas metas e planilha')">🎯 Metas</button>
+        </div>
+        <div id="chat-mensagens" class="chat-box">
+          <div class="msg-bot">Olá! 👋 Pergunta-me sobre os teus saldos, despesas por banco, metas ou planilha!</div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <input type="text" id="pergunta-ia" placeholder="Escreve a tua pergunta..." style="margin:0;">
+          <button type="button" id="btn-msg-ia" class="btn-dourado" style="width:auto; padding:0 14px; margin:0;">Enviar</button>
+          <button type="button" id="btn-voz-ia" style="width:auto; padding:0 12px; margin:0;">🎤</button>
+        </div>
+      </div>
+    </section>
+    <!-- ABA 5: MAIS -->
+    <section id="aba-ajustes" class="aba">
+      <div class="card">
+        <h3>🎯 Metas de Poupança</h3>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="nome-meta" placeholder="Nome da Meta">
+          <input type="number" id="alvo-meta" placeholder="Alvo (Kz)">
+        </div>
+        <button type="button" id="btn-criar-meta" class="btn-dourado">Criar Meta</button>
+        <div id="lista-metas" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>🎨 Criar Cartão Colorido</h3>
+        <input type="text" id="novo-cartao-nome" placeholder="Nome do Banco (ex: Visa BAI)">
+        <input type="text" id="novo-cartao-final" maxlength="4" placeholder="Últimos 4 dígitos">
+        <select id="novo-cartao-cor">
+          <option value="linear-gradient(135deg, #f59e0b, #d97706)">☀️ Ouro Solar</option>
+          <option value="linear-gradient(135deg, #2563eb, #1e40af)">🌊 Azul Oceano</option>
+          <option value="linear-gradient(135deg, #10b981, #047857)">🌿 Verde Esmeralda</option>
+          <option value="linear-gradient(135deg, #8b5cf6, #5b21b6)">🔮 Roxo Real</option>
+          <option value="linear-gradient(135deg, #ec4899, #be185d)">🌸 Rosa Coral</option>
+        </select>
+        <button type="button" id="btn-criar-cartao" class="btn-dourado">Adicionar Cartão</button>
+      </div>
+
+      <div class="card">
+        <h3>🔐 Segurança & Backup</h3>
+        <input type="password" id="input-nova-senha-user" placeholder="Nova palavra-passe da conta">
+        <button type="button" id="btn-mudar-senha-user" class="btn-dourado">Atualizar Palavra-passe</button>
+        <button type="button" id="btn-exportar-backup" class="btn-suave" style="width:100%; margin-top:6px;">💾 Baixar Backup (.json)</button>
+      </div>
+    </section>
+
+    <!-- ABA 6: PAINEL EXCLUSIVO DO ADMINISTRADOR -->
+    <section id="aba-admin" class="aba">
+      <div class="card" style="border: 2px solid #d97706;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>👑 Centro de Comando (Admin)</h3>
+          <button type="button" onclick="irParaAba('aba-painel')" class="btn-mini">Sair Admin</button>
+        </div>
+
+        <!-- Estatísticas Gerais -->
+        <div class="admin-grid">
+          <div class="admin-stat"><strong id="admin-total-users">0</strong><span>Contas</span></div>
+          <div class="admin-stat"><strong id="admin-total-movs">0</strong><span>Registos</span></div>
+          <div class="admin-stat"><strong id="admin-volume-total">0 Kz</strong><span>Movimentado</span></div>
+        </div>
+
+        <!-- Controlo do Sistema -->
+        <div style="margin-top:14px; padding-top:10px; border-top:1px solid #f3e8d2;">
+          <h4 style="margin:0 0 6px 0; font-size:0.86rem; color:#b45309;">⚙️ Controlo do Sistema</h4>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#fdfaf5; padding:8px 10px; border-radius:10px; margin-bottom:8px;">
+            <span style="font-size:0.82rem;">🚧 Modo Manutenção (Bloquear logins)</span>
+            <input type="checkbox" id="chk-manutencao" style="width:auto; margin:0;" onchange="alternarManutencao()">
+          </div>
+          <input type="text" id="input-aviso-admin" placeholder="Escrever aviso global para os utilizadores...">
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btn-enviar-aviso" class="btn-dourado">Publicar Aviso</button>
+            <button type="button" id="btn-limpar-aviso" class="btn-suave">Remover</button>
+          </div>
+        </div>
+
+        <!-- Alterar Senha Mestra -->
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #f3e8d2;">
+          <h4 style="margin:0 0 6px 0; font-size:0.86rem; color:#b45309;">🔑 Segurança do Administrador</h4>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="nova-senha-mestra" placeholder="Nova Senha Mestra" style="margin:0;">
+            <button type="button" id="btn-salvar-mestra" class="btn-dourado" style="width:auto; margin:0;">Guardar</button>
+          </div>
+        </div>
+
+        <!-- Gestão de Utilizadores -->
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid #f3e8d2;">
+          <h4 style="margin:0 0 6px 0; font-size:0.86rem; color:#b45309;">👥 Gestão de Utilizadores (Bloquear / Eliminar)</h4>
+          <div id="admin-lista-usuarios"></div>
+        </div>
+
+        <!-- Exportar Relatório Admin -->
+        <button type="button" id="btn-relatorio-admin" class="btn-suave" style="width:100%; margin-top:12px;">📊 Baixar Auditoria Completa (.json)</button>
+      </div>
+    </section>
+
+    <!-- MENU INFERIOR -->
+    <nav class="menu-inferior">
+      <button type="button" class="nav-btn ativo" onclick="irParaAba('aba-painel', this)">🏦 Painel</button>
+      <button type="button" class="nav-btn" onclick="irParaAba('aba-lancar', this)">➕ Lançar</button>
+      <button type="button" class="nav-btn" onclick="irParaAba('aba-planilhas', this)">📊 Planilhas</button>
+      <button type="button" class="nav-btn" onclick="irParaAba('aba-ia', this)">🤖 Chat</button>
+      <button type="button" class="nav-btn" onclick="irParaAba('aba-ajustes', this)">⚙️ Mais</button>
+    </nav>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

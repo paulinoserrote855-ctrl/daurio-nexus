@@ -1,0 +1,17 @@
+{
+  "name": "DÁURIO NEXUS — Controlo Financeiro",
+  "short_name": "DÁURIO NEXUS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#1b3b36",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%231b3b36'/><text x='50%25' y='54%25' font-size='260' font-family='sans-serif' font-weight='bold' fill='%23f59e0b' text-anchor='middle' dominant-baseline='middle'>DN</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
